@@ -75,7 +75,7 @@ class MovieController {
                 });
             }
             else {
-                const bookingObj = new bookingModel({ movieId, theaterId, userId:user.id, showTime, ticket });
+                const bookingObj = new bookingModel({ movieId, theaterId, userId: user.id, showTime, ticket });
                 const booking = await bookingObj.save();
 
                 theater.availableTicket = theater.availableTicket - ticket;
@@ -139,6 +139,53 @@ class MovieController {
                     })
                 }
             }
+        }
+        catch (err) {
+            return res.status(STATUS_CODE.SERVER_ERROR).json({
+                success: false,
+                message: err.message
+            });
+        }
+    }
+
+    async userWiseBookingHistory(req, res) {
+        try {
+            const userId = req.user.id;
+
+            const bookingHistory = await bookingModel.aggregate([
+                {
+                    $match: { userId: new mongoose.Types.ObjectId(userId) }
+                },
+                {
+                    $lookup: {
+                        from: "movies",
+                        foreignField: "_id",
+                        localField: "movieId",
+                        as: "movies"
+                    }
+                },
+                {
+                    $lookup: {
+                        from: "theaters",
+                        foreignField: "_id",
+                        localField: "theaterId",
+                        as: "theater"
+                    }
+                },
+                {
+                    $project: {
+                        "userId": 0,
+                        "movieId": 0,
+                        "theaterId": 0
+                    }
+                }
+            ])
+
+            return res.status(STATUS_CODE.OK).json({
+                success: true,
+                message: "Booking history",
+                data: bookingHistory
+            })
         }
         catch (err) {
             return res.status(STATUS_CODE.SERVER_ERROR).json({

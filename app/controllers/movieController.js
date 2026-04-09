@@ -143,13 +143,13 @@ class MovieController {
                     }
                 },
                 {
-                    $group:{
-                        _id:"$movieId",
-                        theater:{
-                            $push:"$theaterId"
+                    $group: {
+                        _id: "$movieId",
+                        theater: {
+                            $push: "$theaterId"
                         },
-                        timing:{
-                             $push:"$showTiming"
+                        timing: {
+                            $push: "$showTiming"
                         }
                     }
                 }
@@ -160,6 +160,45 @@ class MovieController {
                 message: 'Available movie List',
                 count: movies.length,
                 data: movies
+            })
+        }
+        catch (err) {
+            return res.status(STATUS_CODE.SERVER_ERROR).json({
+                success: false,
+                message: err.message
+            });
+        }
+    }
+
+    async movieListWithTotalBookings(req, res) {
+        try {
+            const movie = await movieModel.aggregate([
+                {
+                    $lookup: {
+                        from: "bookings",
+                        localField: "_id",
+                        foreignField: "movieId",
+                        as: "bookings"
+                    }
+                },
+                {
+                    $addFields: {
+                        totalBookings: {
+                            $size: "$bookings"
+                        }
+                    }
+                },
+                {
+                    $project: {
+                        "bookings": 0
+                    }
+                }
+            ])
+
+            return res.status(STATUS_CODE.OK).json({
+                success: true,
+                message: 'Movie list with total bookings',
+                data: movie
             })
         }
         catch (err) {

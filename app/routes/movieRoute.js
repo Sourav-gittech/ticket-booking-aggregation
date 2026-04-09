@@ -10,5 +10,6 @@ router.post('/update/:movieId', checkAuth, movieController.updateMovieDetails);
 router.post('/delete/:movieId', checkAuth, movieController.deleteMovieDetails);
 
 router.get('/', movieController.allMovies);
+router.get('/bookings/', movieController.movieListWithTotalBookings);
 
 module.exports = router;

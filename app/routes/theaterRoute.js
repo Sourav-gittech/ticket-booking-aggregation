@@ -7,5 +7,6 @@ const router = express.Router();
 
 router.post('/add', checkAuth, theaterController.addTheater);
 
+router.get('/', theaterController.theaterListWithTotalTicket);
 
 module.exports = router;

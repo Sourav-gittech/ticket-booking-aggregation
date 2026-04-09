@@ -1,5 +1,3 @@
-const mongoose = require("mongoose");
-
 const theaterModel = require("../models/theaterModel");
 
 const STATUS_CODE = require("../utils/statusCode");
@@ -56,6 +54,55 @@ class TheaterController {
         }
     }
 
+    async theaterListWithTotalTicket(req, res) {
+        try {
+
+            const movie = await theaterModel.aggregate([
+                {
+                    $lookup: {
+                        from: "bookings",
+                        localField: "_id",
+                        foreignField: "theaterId",
+                        as: "bookings"
+                    }
+                },
+                {
+                    $unwind: "$bookings"
+                },
+                {
+                    $lookup: {
+                        from: "movies",
+                        localField: "bookings.movieId",
+                        foreignField: "_id",
+                        as: "movie"
+                    }
+                },
+                {
+                    $unwind: "$movie"
+                },
+                {
+                    $group:{
+                        _id:"$_id",
+                        data:{
+                            $push:"$$ROOT"
+                        }
+                    }
+                }
+            ])
+
+            return res.status(STATUS_CODE.OK).json({
+                success: true,
+                message: 'Movie list with total bookings',
+                data: movie
+            })
+        }
+        catch (err) {
+            return res.status(STATUS_CODE.SERVER_ERROR).json({
+                success: false,
+                message: err.message
+            });
+        }
+    }
 
 }
 

@@ -13,5 +13,7 @@ router.post('/login', userController.loginUser);
 router.get('/profile', checkAuth, userController.fetchUserProfile);
 router.patch('/update/profile/:userId', Upload.single('img'), userController.updateProfileDetails);
 
+router.get('/booking', checkAuth, userController.userWiseBookingDetails);
+
 
 module.exports = router;

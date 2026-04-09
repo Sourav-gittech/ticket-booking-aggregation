@@ -10,5 +10,7 @@ router.post('/add', checkAuth, bookingController.addBooking);
 
 router.get('/cancel/:bookingId', checkAuth, bookingController.cancelBooking);
 
+router.get('/history', checkAuth, bookingController.userWiseBookingHistory);
+
 
 module.exports = router;

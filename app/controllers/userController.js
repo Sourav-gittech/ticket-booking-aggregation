@@ -1,8 +1,10 @@
+const mongoose = require('mongoose');
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cloudinary = require("cloudinary").v2;
 
 const userModel = require("../models/userModel");
+const bookingModel = require("../models/bookingModel");
 const otpModel = require("../models/otpModel");
 
 const STATUS_CODE = require("../utils/statusCode");
@@ -251,13 +253,62 @@ class UserController {
 
                 await cloudinary.uploader.destroy(profile.img);
             }
-console.log(userObj);
 
             const updateUser = await userModel.findByIdAndUpdate(userId, userObj, { new: true });
 
             return res.status(STATUS_CODE.OK).json({
                 success: true,
                 message: "User updation successful"
+            });
+        }
+        catch (err) {
+            return res.status(STATUS_CODE.SERVER_ERROR).json({
+                success: false,
+                message: err.message
+            });
+        }
+    }
+
+    async userWiseBookingDetails(req, res) {
+        try {
+
+            const user = req.user;
+
+            const booking = await bookingModel.aggregate([
+                {
+                    $match: {
+                        userId: new mongoose.Types.ObjectId(user.id)
+                    }
+                },
+                {
+                    $lookup: {
+                        from: "movies",
+                        localField: "movieId",
+                        foreignField: "_id",
+                        as: "movie_details"
+                    }
+                },
+                {
+                    $lookup: {
+                        from: "theaters",
+                        localField: "theaterId",
+                        foreignField: "_id",
+                        as: "theater_details"
+                    }
+                },
+                {
+                    $unwind: "$movie_details"
+                },
+                {
+                    $unwind: "$theater_details"
+                }
+            ])
+
+            await sendEmail({ user, data: booking, type: "bookingHistory" })
+
+            return res.status(STATUS_CODE.OK).json({
+                success: true,
+                message: "Successfully booking details sent via email"
             });
         }
         catch (err) {

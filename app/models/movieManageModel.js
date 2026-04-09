@@ -21,6 +21,6 @@ const movieManageSchema = new Schema({
     }
 })
 
-const movieManageModel = mongoose.model("orderItem", movieManageSchema);
+const movieManageModel = mongoose.model("manageMovie", movieManageSchema);
 
 module.exports = movieManageModel;

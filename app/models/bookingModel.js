@@ -34,6 +34,6 @@ const orderSchema = new Schema({
     }
 });
 
-const orderModel = mongoose.model('order', orderSchema);
+const orderModel = mongoose.model('booking', orderSchema);
 
 module.exports = orderModel;
